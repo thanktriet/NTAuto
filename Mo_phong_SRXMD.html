@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mô phỏng Lương KPI — Showroom XMĐ Nam Thắng</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f5f5f0;color:#1a1a1a;padding:16px}
+.wrap{max-width:900px;margin:0 auto}
+.header{background:#1F3864;color:#fff;border-radius:10px;padding:1.25rem 1.5rem;margin-bottom:1.25rem}
+.header h1{font-size:18px;font-weight:500;margin-bottom:4px}
+.header p{font-size:13px;opacity:.75}
+.tabs{display:flex;gap:6px;margin-bottom:1.25rem;flex-wrap:wrap}
+.tab{padding:7px 16px;border-radius:8px;font-size:13px;cursor:pointer;border:1px solid #ccc;background:#fff;color:#555}
+.tab.on{background:#1F3864;color:#fff;border-color:#1F3864;font-weight:500}
+.pane{display:none}.pane.on{display:block}
+.sec{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#888;margin:1.25rem 0 .6rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:8px}
+.card{background:#fff;border-radius:8px;padding:.75rem 1rem;border:1px solid #e5e5e0}
+.cl{font-size:11px;color:#888;margin-bottom:4px}
+.cv{font-size:20px;font-weight:500;color:#1a1a1a}
+.cs{font-size:11px;color:#aaa;margin-top:2px}
+.box{background:#fff;border:1px solid #e5e5e0;border-radius:10px;padding:1rem 1.25rem;margin-bottom:10px}
+.hl{border-left:3px solid #185FA5;padding:.55rem .85rem;border-radius:0 8px 8px 0;background:#f0f5fc;font-size:13px;color:#1a1a1a;margin-top:8px}
+.hl.g{border-left-color:#3B6D11;background:#f0f7e8}
+.hl.a{border-left-color:#BA7517;background:#fdf5e6}
+.hl.r{border-left-color:#A32D2D;background:#fdf0f0}
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+th{font-size:11px;font-weight:600;color:#888;text-align:left;padding:6px 8px;border-bottom:1px solid #e5e5e0}
+td{padding:7px 8px;border-bottom:1px solid #f0f0ea;color:#1a1a1a;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.bdg{display:inline-block;font-size:11px;padding:2px 7px;border-radius:4px;font-weight:600}
+.bdg.g{background:#EAF3DE;color:#3B6D11}
+.bdg.b{background:#E6F1FB;color:#185FA5}
+.bdg.a{background:#FAEEDA;color:#854F0B}
+.bdg.r{background:#FCEBEB;color:#A32D2D}
+.bdg.gr{background:#F1EFE8;color:#5F5E5A}
+.sl-row{display:flex;align-items:center;gap:10px;margin-bottom:.85rem}
+.sl-label{font-size:13px;color:#666;min-width:190px}
+.sl-val{font-size:13px;font-weight:600;min-width:65px;text-align:right;color:#1a1a1a}
+input[type=range]{flex:1;height:4px;cursor:pointer;accent-color:#1F3864}
+.profit-n{font-size:28px;font-weight:500;color:#1a1a1a}
+.bar-wrap{height:8px;background:#f0f0ea;border-radius:4px;overflow:hidden;margin:8px 0 12px}
+.bar-fill{height:100%;border-radius:4px;transition:width .2s,background .2s}
+.kpi-row{display:grid;grid-template-columns:2fr 1.4fr .9fr 1.7fr;gap:6px;padding:8px 0;border-bottom:1px solid #f0f0ea;font-size:13px;align-items:start}
+.kpi-row:last-child{border-bottom:none}
+.kpi-head{display:grid;grid-template-columns:2fr 1.4fr .9fr 1.7fr;gap:6px;padding:4px 0 8px;border-bottom:1px solid #e5e5e0}
+.kpi-head span{font-size:11px;font-weight:600;color:#888}
+.tier{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:8px;margin-bottom:6px;font-size:13px;flex-wrap:wrap;gap:6px}
+.tier.g{background:#EAF3DE;color:#3B6D11}
+.tier.b{background:#E6F1FB;color:#185FA5}
+.tier.a{background:#FAEEDA;color:#854F0B}
+.tier.r{background:#FCEBEB;color:#A32D2D}
+.tier-val{font-weight:600}
+.note{font-size:12px;color:#888;margin-top:8px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="header">
+  <h1>Mô phỏng Cơ chế Lương, Thưởng & KPI</h1>
+  <p>Showroom XMĐ Nam Thắng — VinFast Rạch Giá | Năm 2026</p>
+</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="sw(0,this)">Tài chính & BEP</button>
+  <button class="tab" onclick="sw(1,this)">TVBH — hoa hồng</button>
+  <button class="tab" onclick="sw(2,this)">Cửa hàng trưởng</button>
+  <button class="tab" onclick="sw(3,this)">Kỹ thuật viên</button>
+  <button class="tab" onclick="sw(4,this)">Admin / CSKH</button>
+  <button class="tab" onclick="sw(5,this)">Tiêu chuẩn dịch vụ</button>
+</div>
+
+<!-- PANE 0 -->
+<div class="pane on" id="p0">
+  <p class="sec">Thông số cơ sở</p>
+  <div class="cards">
+    <div class="card"><div class="cl">Chỉ tiêu tháng</div><div class="cv">250 xe</div><div class="cs">Kế hoạch 2026</div></div>
+    <div class="card"><div class="cl">Giá trung bình/xe</div><div class="cv">20 tr đ</div><div class="cs">Danh mục VinFast</div></div>
+    <div class="card"><div class="cl">Chiết khấu hãng</div><div class="cv">11%</div><div class="cs">550 tr đ/tháng</div></div>
+    <div class="card"><div class="cl">Khấu hao TSCĐ</div><div class="cv">41,7 tr</div><div class="cs">1,5 tỷ ÷ 36 tháng</div></div>
+  </div>
+
+  <p class="sec">Cơ cấu chi phí cố định</p>
+  <div class="box">
+    <table>
+      <thead><tr><th style="width:55%">Khoản mục</th><th style="width:25%">Số tiền (đ)</th><th>Loại</th></tr></thead>
+      <tbody>
+        <tr><td>Lương cứng 13 nhân sự</td><td style="text-align:right">73.340.000</td><td><span class="bdg b">Cố định</span></td></tr>
+        <tr><td>BHXH/BHYT/BHTN chủ sử dụng (23,5%)</td><td style="text-align:right">17.235.000</td><td><span class="bdg b">Cố định</span></td></tr>
+        <tr><td>Khấu hao tài sản cố định</td><td style="text-align:right">41.667.000</td><td><span class="bdg a">TSCĐ</span></td></tr>
+        <tr><td>Chi phí vận hành (điện, văn phòng, viễn thông)</td><td style="text-align:right">24.000.000</td><td><span class="bdg a">Vận hành</span></td></tr>
+        <tr><td>Chi phí marketing, trưng bày, sự kiện</td><td style="text-align:right">10.000.000</td><td><span class="bdg a">Vận hành</span></td></tr>
+        <tr style="font-weight:600"><td>TỔNG CHI PHÍ CỐ ĐỊNH (FC)</td><td style="text-align:right;color:#185FA5">166.242.000</td><td></td></tr>
+        <tr><td>Biến phí/xe (hoa hồng + giao xe)</td><td style="text-align:right">500.000</td><td><span class="bdg gr">Biến đổi</span></td></tr>
+        <tr><td>Chiết khấu + upsell/xe</td><td style="text-align:right">2.750.000</td><td><span class="bdg g">DT biên</span></td></tr>
+        <tr style="font-weight:600"><td>DOANH THU BIÊN MỖI XE (CM)</td><td style="text-align:right;color:#3B6D11">2.250.000</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="sec">Điểm hoà vốn (BEP)</p>
+  <div class="cards" style="margin-bottom:12px">
+    <div class="card"><div class="cl">BEP (số xe)</div><div class="cv" style="color:#3B6D11">74 xe</div><div class="cs">29,6% chỉ tiêu</div></div>
+    <div class="card"><div class="cl">Margin of Safety</div><div class="cv" style="color:#3B6D11">176 xe</div><div class="cs">70,4% chỉ tiêu</div></div>
+    <div class="card"><div class="cl">Lợi nhuận tại 250 xe</div><div class="cv" style="color:#3B6D11">~396 tr</div><div class="cs">+138% FC</div></div>
+    <div class="card"><div class="cl">Vùng an toàn</div><div class="cv" style="color:#3B6D11">Rộng</div><div class="cs">Rủi ro thấp</div></div>
+  </div>
+
+  <p class="sec">Mô phỏng lãi/lỗ theo sản lượng</p>
+  <div class="box">
+    <div class="sl-row">
+      <span class="sl-label">Sản lượng tháng (xe)</span>
+      <input type="range" min="30" max="350" value="250" step="1" id="sl0" oninput="upd0()">
+      <span class="sl-val" id="sl0-out">250 xe</span>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:10px;margin:8px 0 4px">
+      <span class="profit-n" id="p0-num">+396.008.000đ</span>
+      <span style="font-size:13px;color:#888" id="p0-lbl">Có lãi</span>
+    </div>
+    <div class="bar-wrap"><div class="bar-fill" id="p0-bar" style="width:71%;background:#3B6D11"></div></div>
+    <div class="cards">
+      <div class="card"><div class="cl">Chiết khấu hãng</div><div class="cv" style="font-size:15px" id="p0-ck">550.000.000đ</div></div>
+      <div class="card"><div class="cl">Upsell dịch vụ</div><div class="cv" style="font-size:15px" id="p0-ups">287.500.000đ</div></div>
+      <div class="card"><div class="cl">Biến phí tổng</div><div class="cv" style="font-size:15px" id="p0-vc">125.000.000đ</div></div>
+      <div class="card"><div class="cl">Lợi nhuận ròng</div><div class="cv" style="font-size:15px" id="p0-lnr">+396 tr</div></div>
+    </div>
+    <div id="p0-msg" class="hl g" style="margin-top:10px">Đang ở vùng có lãi tốt. Lợi nhuận đạt mục tiêu kế hoạch tháng.</div>
+  </div>
+
+  <p class="sec">Kịch bản tài chính dự kiến</p>
+  <div class="box">
+    <table>
+      <thead><tr><th>Kịch bản</th><th style="text-align:center">SL xe</th><th style="text-align:right">Chi nhân sự</th><th style="text-align:right">CK + DV</th><th style="text-align:right">Lợi nhuận</th></tr></thead>
+      <tbody>
+        <tr><td>Hoà vốn — BEP (29,6%)</td><td style="text-align:center">74 xe</td><td style="text-align:right">~120 tr đ</td><td style="text-align:right">204 tr đ</td><td style="text-align:right"><span class="bdg a">Hoà vốn</span></td></tr>
+        <tr><td>Trung bình (70%)</td><td style="text-align:center">175 xe</td><td style="text-align:right">~162 tr đ</td><td style="text-align:right">481 tr đ</td><td style="text-align:right"><span class="bdg b">+319 tr đ</span></td></tr>
+        <tr style="font-weight:600"><td>Đạt chỉ tiêu (100%)</td><td style="text-align:center">250 xe</td><td style="text-align:right">~258 tr đ</td><td style="text-align:right">688 tr đ</td><td style="text-align:right"><span class="bdg g">+430 tr đ</span></td></tr>
+        <tr><td>Vượt 120%</td><td style="text-align:center">300 xe</td><td style="text-align:right">~302 tr đ</td><td style="text-align:right">825 tr đ</td><td style="text-align:right"><span class="bdg g">+523 tr đ</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- PANE 1 -->
+<div class="pane" id="p1">
+  <p class="sec">Thông số — Tư vấn bán hàng</p>
+  <div class="cards">
+    <div class="card"><div class="cl">Số TVBH</div><div class="cv">8 người</div></div>
+    <div class="card"><div class="cl">Chỉ tiêu/người</div><div class="cv">32 xe</div><div class="cs">tháng</div></div>
+    <div class="card"><div class="cl">Lương cứng</div><div class="cv">4.730.000đ</div></div>
+    <div class="card"><div class="cl">Hoa hồng/xe</div><div class="cv">200.000đ</div><div class="cs">NET 1% giá xe</div></div>
+  </div>
+
+  <p class="sec">Thang hoa hồng và thưởng đội</p>
+  <div class="box">
+    <div class="tier r"><span>Dưới 70% — dưới 22 xe — HH: 200.000đ/xe — Không thưởng</span><span class="tier-val">4.730.000 – 9.130.000đ</span></div>
+    <div class="tier a"><span>70–99% — 22–31 xe — HH: 200.000đ/xe — Không thưởng</span><span class="tier-val">9.130.000 – 11.930.000đ</span></div>
+    <div class="tier b"><span>100% — 32 xe — HH: 200.000đ/xe — Thưởng +1.500.000đ</span><span class="tier-val">12.630.000đ</span></div>
+    <div class="tier b"><span>110–120% — 35–38 xe — Thưởng +2.500.000đ</span><span class="tier-val">14.230.000 – 14.830.000đ</span></div>
+    <div class="tier g"><span>Vượt 120% — trên 38 xe — Thưởng +4.000.000đ</span><span class="tier-val">&gt; 16.330.000đ</span></div>
+  </div>
+
+  <p class="sec">Mô phỏng thu nhập cá nhân TVBH</p>
+  <div class="box">
+    <div class="sl-row">
+      <span class="sl-label">Xe bán được trong tháng</span>
+      <input type="range" min="0" max="55" value="32" step="1" id="sl1" oninput="upd1()">
+      <span class="sl-val" id="sl1-out">32 xe</span>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:10px;margin:8px 0 4px">
+      <span class="profit-n" id="tv-income">12.630.000đ</span>
+      <span style="font-size:13px;color:#888" id="tv-lbl">Đạt 100% chỉ tiêu</span>
+    </div>
+    <div class="bar-wrap"><div class="bar-fill" id="tv-bar" style="width:58%;background:#185FA5"></div></div>
+    <div class="cards">
+      <div class="card"><div class="cl">Lương cứng</div><div class="cv" style="font-size:15px">4.730.000đ</div></div>
+      <div class="card"><div class="cl">Hoa hồng xe</div><div class="cv" style="font-size:15px" id="tv-hh">6.400.000đ</div></div>
+      <div class="card"><div class="cl">Thưởng đạt chỉ tiêu</div><div class="cv" style="font-size:15px" id="tv-bonus">1.500.000đ</div></div>
+      <div class="card"><div class="cl">% thu nhập biến thiên</div><div class="cv" style="font-size:15px" id="tv-pct">62%</div></div>
+    </div>
+  </div>
+
+  <p class="sec">KPI phi tài chính điều chỉnh</p>
+  <div class="box">
+    <div class="kpi-head"><span>Chỉ số</span><span>Đo lường</span><span>Trọng số</span><span>Tác động</span></div>
+    <div class="kpi-row"><div>Hoàn thành hồ sơ đúng hạn</div><div>% hồ sơ không trả về</div><div><span class="bdg b">20%</span></div><div>± 5% hoa hồng tháng</div></div>
+    <div class="kpi-row"><div>CSAT khách hàng</div><div>Google review + form</div><div><span class="bdg b">25%</span></div><div>+200.000đ/đánh giá 5 sao</div></div>
+    <div class="kpi-row"><div>Upsell bảo hiểm, phụ kiện, DV</div><div>Doanh thu thêm/xe</div><div><span class="bdg b">20%</span></div><div>HH 5% phần upsell</div></div>
+    <div class="kpi-row"><div>Giữ chân / giới thiệu khách</div><div>% khách quay lại/giới thiệu</div><div><span class="bdg b">20%</span></div><div>+200.000đ/khách thành công</div></div>
+    <div class="kpi-row"><div>Tuân thủ quy trình vận hành</div><div>Checklist nội bộ hàng tuần</div><div><span class="bdg b">15%</span></div><div>Phạt 200.000đ/lỗi vi phạm</div></div>
+  </div>
+</div>
+
+<!-- PANE 2 -->
+<div class="pane" id="p2">
+  <p class="sec">Cơ chế lương năng suất theo % doanh thu showroom</p>
+  <div class="box">
+    <div class="tier r"><div><strong>Dưới 80% — dưới 200 xe</strong> &nbsp;|&nbsp; 1% doanh thu thực tế</div><div class="tier-val">~43 tr đ (ví dụ 175 xe)</div></div>
+    <div class="tier a"><div><strong>80–99% — 200–249 xe</strong> &nbsp;|&nbsp; 1,5% doanh thu thực tế</div><div class="tier-val">~68 – 82,5 tr đ</div></div>
+    <div class="tier b"><div><strong>Đạt 100% — 250 xe ★</strong> &nbsp;|&nbsp; 2% doanh thu = 100 tr lương NS</div><div class="tier-val">Tổng ~108 tr đ</div></div>
+    <div class="tier g"><div><strong>Vượt 120% — trên 300 xe</strong> &nbsp;|&nbsp; 2% doanh thu thực tế = 120 tr</div><div class="tier-val">Tổng ~128 tr đ</div></div>
+    <p class="note">(*) Tỷ lệ % áp toàn bộ doanh thu tháng theo ngưỡng đạt. Không áp cho đơn hàng đặc biệt / chính sách riêng. CHT cần đồng thời đảm bảo tiêu chuẩn dịch vụ Mục III.8.</p>
+  </div>
+
+  <p class="sec">Mô phỏng thu nhập cửa hàng trưởng</p>
+  <div class="box">
+    <div class="sl-row">
+      <span class="sl-label">Sản lượng showroom (xe)</span>
+      <input type="range" min="50" max="350" value="250" step="1" id="sl2" oninput="upd2()">
+      <span class="sl-val" id="sl2-out">250 xe</span>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:10px;margin:8px 0 4px">
+      <span class="profit-n" id="cht-income">108.000.000đ</span>
+      <span style="font-size:13px;color:#888" id="cht-lbl">Đạt 100% chỉ tiêu</span>
+    </div>
+    <div class="bar-wrap"><div class="bar-fill" id="cht-bar" style="width:71%;background:#3B6D11"></div></div>
+    <div class="cards">
+      <div class="card"><div class="cl">Lương cứng</div><div class="cv" style="font-size:15px">8.000.000đ</div></div>
+      <div class="card"><div class="cl">% DT áp dụng</div><div class="cv" style="font-size:15px" id="cht-pct">2%</div></div>
+      <div class="card"><div class="cl">Lương năng suất</div><div class="cv" style="font-size:15px" id="cht-ns">100.000.000đ</div></div>
+      <div class="card"><div class="cl">Tổng thu nhập</div><div class="cv" style="font-size:15px;color:#3B6D11" id="cht-total">108.000.000đ</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PANE 3 -->
+<div class="pane" id="p3">
+  <p class="sec">Định mức và KPI kỹ thuật viên</p>
+  <div class="cards">
+    <div class="card"><div class="cl">Số KTV</div><div class="cv">3 người</div></div>
+    <div class="card"><div class="cl">Lương cứng</div><div class="cv">6.000.000đ</div></div>
+    <div class="card"><div class="cl">Thu nhập mục tiêu</div><div class="cv">8 – 12 tr đ</div><div class="cs">Tùy xếp loại KPI</div></div>
+  </div>
+
+  <p class="sec">Bảng KPI từng chỉ số</p>
+  <div class="box">
+    <div class="kpi-head"><span>Chỉ số KPI</span><span>Cách đo</span><span>Trọng số</span><span>Thưởng / Phạt</span></div>
+    <div class="kpi-row"><div>Bàn giao xe đúng hẹn</div><div>% xe giao đúng ngày cam kết</div><div><span class="bdg b">30%</span></div><div>≥95%: +500k; &lt;90%: −200k</div></div>
+    <div class="kpi-row"><div>Chất lượng PDI (không lỗi sau BG)</div><div>Số lượt phản ánh lỗi kỹ thuật 7 ngày đầu</div><div><span class="bdg b">30%</span></div><div>Không lỗi: +500k; mỗi lỗi: −300k</div></div>
+    <div class="kpi-row"><div>CSAT kỹ thuật</div><div>Khảo sát nội bộ sau mỗi lần BG</div><div><span class="bdg b">20%</span></div><div>≥4,5/5: +300k/tháng</div></div>
+    <div class="kpi-row"><div>Hỗ trợ upsell DV / phụ kiện</div><div>Số đơn DV KTV giới thiệu thành công</div><div><span class="bdg b">10%</span></div><div>Thưởng 10%/đơn DV phát sinh</div></div>
+    <div class="kpi-row"><div>Tuân thủ quy trình & an toàn</div><div>Checklist kiểm tra tuần</div><div><span class="bdg b">10%</span></div><div>Phạt 200k/lỗi vi phạm ghi nhận</div></div>
+  </div>
+
+  <p class="sec">Xếp loại và thu nhập tổng hợp tháng</p>
+  <div class="box">
+    <div class="tier g"><div><strong>Xuất sắc ≥ 90 điểm</strong> — Thưởng thêm 2.000.000đ</div><div class="tier-val">10 – 12 tr đ</div></div>
+    <div class="tier b"><div><strong>Tốt 75–89 điểm</strong> — Thưởng thêm 1.000.000đ</div><div class="tier-val">8,5 – 10 tr đ</div></div>
+    <div class="tier a"><div><strong>Đạt yêu cầu 60–74 điểm</strong> — Không thưởng thêm</div><div class="tier-val">~8 tr đ</div></div>
+    <div class="tier r"><div><strong>Cần cải thiện &lt; 60 điểm</strong> — Trừ tối đa 500.000đ</div><div class="tier-val">&lt; 8 tr đ</div></div>
+    <div class="hl" style="margin-top:10px">KTV tự chấm điểm tuần, tổng hợp cuối tháng — Cửa hàng trưởng xác nhận trước khi tính thưởng.</div>
+  </div>
+</div>
+
+<!-- PANE 4 -->
+<div class="pane" id="p4">
+  <p class="sec">Cơ chế lương Admin / CSKH</p>
+  <div class="cards">
+    <div class="card"><div class="cl">Lương cứng</div><div class="cv">5.500.000đ</div></div>
+    <div class="card"><div class="cl">Lương năng suất</div><div class="cv">0,5% DT</div><div class="cs">Cố định mọi ngưỡng</div></div>
+    <div class="card"><div class="cl">Tại 250 xe (5 tỷ DT)</div><div class="cv">25 tr đ NS</div></div>
+    <div class="card"><div class="cl">Tổng mục tiêu</div><div class="cv">~30,5 tr đ</div><div class="cs">+ thưởng KPI</div></div>
+  </div>
+
+  <p class="sec">Bảng KPI Admin / CSKH</p>
+  <div class="box">
+    <div class="kpi-head"><span>Chỉ số KPI</span><span>Cách đo</span><span>Trọng số</span><span>Thưởng / Phạt</span></div>
+    <div class="kpi-row"><div>Hồ sơ hoàn thiện đúng hạn</div><div>% hồ sơ không trả về / trễ</div><div><span class="bdg b">30%</span></div><div>≥95%: +400k; &lt;90%: −200k</div></div>
+    <div class="kpi-row"><div>Thu thập đánh giá 5 sao (Google/form)</div><div>Số 5 sao / tổng xe BG</div><div><span class="bdg b">25%</span></div><div>≥60% tỷ lệ: +500k; +50k/đánh giá</div></div>
+    <div class="kpi-row"><div>Liên hệ CSKH sau bán (7 ngày)</div><div>% khách được gọi xác nhận</div><div><span class="bdg b">20%</span></div><div>100%: +300k; &lt;80%: −200k</div></div>
+    <div class="kpi-row"><div>Độ chính xác báo cáo doanh số</div><div>Số lần báo cáo có sai sót</div><div><span class="bdg b">15%</span></div><div>Không sai: +200k; mỗi lỗi: −100k</div></div>
+    <div class="kpi-row"><div>Hỗ trợ sự kiện / vận hành</div><div>Đầu việc phát sinh theo CHT</div><div><span class="bdg b">10%</span></div><div>Đúng hạn: +200k; trễ/thiếu: −100k</div></div>
+  </div>
+
+  <p class="sec">Xếp loại thu nhập tổng hợp tháng</p>
+  <div class="box">
+    <div class="tier g"><div><strong>Xuất sắc ≥ 90 điểm</strong> — Thưởng thêm 1.500.000đ</div><div class="tier-val">8 – 9,5 tr + 0,5% DT</div></div>
+    <div class="tier b"><div><strong>Tốt 75–89 điểm</strong> — Thưởng thêm 700.000đ</div><div class="tier-val">7 – 8 tr + 0,5% DT</div></div>
+    <div class="tier a"><div><strong>Đạt yêu cầu 60–74 điểm</strong> — Không thưởng thêm</div><div class="tier-val">~7 tr + 0,5% DT</div></div>
+    <div class="tier r"><div><strong>Cần cải thiện &lt; 60 điểm</strong> — Trừ tối đa 500.000đ</div><div class="tier-val">&lt; 7 tr + 0,5% DT</div></div>
+    <div class="hl" style="margin-top:10px">Admin tự lập bảng theo dõi công việc hàng tuần — CHT đánh giá và xác nhận cuối tháng trước khi tính thưởng.</div>
+  </div>
+</div>
+
+<!-- PANE 5 -->
+<div class="pane" id="p5">
+  <p class="sec">Bảng tiêu chuẩn dịch vụ showroom — áp dụng bắt buộc toàn nhân sự</p>
+  <div class="hl a" style="margin-bottom:12px">Vi phạm tái diễn ≥ 3 lần/tháng → ghi nhận vào hồ sơ đánh giá năng lực định kỳ (không phạt tiền trực tiếp).</div>
+  <div class="box">
+    <table>
+      <thead><tr><th style="width:5%">STT</th><th style="width:38%">Tiêu chuẩn dịch vụ</th><th style="width:16%">Đối tượng</th><th style="width:23%">Cách đo lường</th><th style="width:18%">Hậu quả vi phạm</th></tr></thead>
+      <tbody>
+        <tr><td style="text-align:center">1</td><td>Đón tiếp khách hàng trong vòng 2 phút kể từ khi khách vào showroom</td><td><span class="bdg b">TVBH</span></td><td>Camera / phản ánh KH</td><td><span class="bdg a">Ghi nhận hồ sơ</span></td></tr>
+        <tr><td style="text-align:center">2</td><td>Đồng phục và tác phong chuyên nghiệp trong giờ làm việc</td><td><span class="bdg gr">Toàn bộ NS</span></td><td>Kiểm tra trực tiếp / ảnh check-in đầu ca</td><td><span class="bdg a">Ghi nhận hồ sơ</span></td></tr>
+        <tr><td style="text-align:center">3</td><td>Kiểm tra PDI đầy đủ trước khi bàn giao xe — ký biên bản PDI</td><td><span class="bdg b">KTV</span></td><td>Biên bản PDI lưu hồ sơ</td><td><span class="bdg a">Ghi nhận hồ sơ</span></td></tr>
+        <tr><td style="text-align:center">4</td><td>Gọi điện xác nhận hài lòng khách trong 24 giờ sau bàn giao xe</td><td><span class="bdg b">Admin/CSKH</span></td><td>Log cuộc gọi nội bộ</td><td><span class="bdg a">Ghi nhận hồ sơ</span></td></tr>
+        <tr><td style="text-align:center">5</td><td>Showroom sạch sẽ, trưng bày xe đúng tiêu chuẩn VinFast</td><td><span class="bdg gr">Toàn bộ NS</span></td><td>Checklist tuần / ảnh showroom</td><td><span class="bdg a">Ghi nhận hồ sơ</span></td></tr>
+        <tr><td style="text-align:center">6</td><td>Cập nhật dữ liệu khách hàng vào hệ thống trong ngày</td><td><span class="bdg b">Admin + TVBH</span></td><td>Kiểm tra dữ liệu hệ thống</td><td><span class="bdg a">Ghi nhận hồ sơ</span></td></tr>
+        <tr><td style="text-align:center">7</td><td>Không sử dụng điện thoại cá nhân khi đang tiếp khách</td><td><span class="bdg gr">Toàn bộ NS</span></td><td>Camera / phản ánh khách hàng</td><td><span class="bdg a">Ghi nhận hồ sơ</span></td></tr>
+        <tr><td style="text-align:center">8</td><td>Báo cáo sự cố kỹ thuật / khiếu nại khách trong ngày cho CHT</td><td><span class="bdg b">KTV + Admin</span></td><td>Log báo cáo nội bộ</td><td><span class="bdg a">Ghi nhận hồ sơ</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+
+<script>
+const FC=166242000,CK_R=0.11,UPS_R=0.0475,VC=500000,PRICE=20000000;
+function vnd(n){const a=Math.abs(Math.round(n));const s=a>=1e9?(a/1e9).toFixed(2)+' tỷ':a>=1e6?Math.round(a/1e6)+' tr đ':a.toLocaleString('vi-VN')+'đ';return(n<0?'−':'+')+s;}
+function plain(n){return Math.round(n).toLocaleString('vi-VN')+'đ';}
+
+function sw(i,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('p'+i).classList.add('on');
+}
+
+function upd0(){
+  const q=parseInt(document.getElementById('sl0').value);
+  document.getElementById('sl0-out').textContent=q+' xe';
+  const ck=q*PRICE*CK_R,ups=q*PRICE*UPS_R,vc=q*VC;
+  const profit=ck+ups-vc-FC;
+  document.getElementById('p0-ck').textContent=plain(ck);
+  document.getElementById('p0-ups').textContent=plain(ups);
+  document.getElementById('p0-vc').textContent=plain(vc);
+  const pn=document.getElementById('p0-num');
+  const lb=document.getElementById('p0-lbl');
+  const br=document.getElementById('p0-bar');
+  const ms=document.getElementById('p0-msg');
+  pn.textContent=vnd(profit);
+  document.getElementById('p0-lnr').textContent=vnd(profit);
+  const pct=Math.min(100,Math.max(0,(q/350)*100));
+  br.style.width=pct+'%';
+  if(profit<0){pn.style.color='#A32D2D';lb.textContent='Lỗ';br.style.background='#E24B4A';ms.className='hl r';ms.textContent='Đang lỗ '+plain(Math.abs(profit))+'. Cần bán thêm '+Math.ceil(Math.abs(profit)/(PRICE*CK_R+PRICE*UPS_R-VC))+' xe nữa để hoà vốn.';}
+  else if(profit<5e6){pn.style.color='#BA7517';lb.textContent='Hoà vốn';br.style.background='#EF9F27';ms.className='hl a';ms.textContent='Vừa qua điểm hoà vốn. Biên lợi nhuận còn mỏng — tiếp tục đẩy sản lượng.';}
+  else{pn.style.color='#3B6D11';lb.textContent='Có lãi';br.style.background='#3B6D11';ms.className='hl g';ms.textContent='Lãi '+plain(profit)+'. Tỷ suất '+(profit/(ck+ups)*100).toFixed(1)+'% trên doanh thu chiết khấu + upsell.';}
+}
+
+function upd1(){
+  const xe=parseInt(document.getElementById('sl1').value);
+  document.getElementById('sl1-out').textContent=xe+' xe';
+  const hh=xe*200000;
+  let bonus=0,lbl='';
+  if(xe<22){bonus=0;lbl='Dưới 70% chỉ tiêu';}
+  else if(xe<32){bonus=0;lbl='70–99% chỉ tiêu';}
+  else if(xe===32){bonus=1500000;lbl='Đạt 100% chỉ tiêu';}
+  else if(xe<=38){bonus=2500000;lbl='Vượt 110–120%';}
+  else{bonus=4000000;lbl='Vượt trên 120%';}
+  const total=4730000+hh+bonus;
+  document.getElementById('tv-income').textContent=plain(total);
+  document.getElementById('tv-lbl').textContent=lbl;
+  document.getElementById('tv-hh').textContent=plain(hh);
+  document.getElementById('tv-bonus').textContent=plain(bonus);
+  document.getElementById('tv-pct').textContent=Math.round((hh+bonus)/total*100)+'%';
+  const bar=document.getElementById('tv-bar');
+  bar.style.width=Math.min(100,Math.round(total/35000000*100))+'%';
+  if(xe<22)bar.style.background='#E24B4A';
+  else if(xe<32)bar.style.background='#EF9F27';
+  else if(xe<=38)bar.style.background='#185FA5';
+  else bar.style.background='#3B6D11';
+}
+
+function upd2(){
+  const xe=parseInt(document.getElementById('sl2').value);
+  document.getElementById('sl2-out').textContent=xe+' xe';
+  const dt=xe*PRICE;
+  let pct,lbl;
+  if(xe<200){pct=0.01;lbl='Dưới 80% — áp 1% DT';}
+  else if(xe<250){pct=0.015;lbl='80–99% — áp 1,5% DT';}
+  else{pct=0.02;lbl=xe>=300?'Vượt 120%+ — áp 2% DT':'Đạt 100% — áp 2% DT';}
+  const ns=Math.round(dt*pct);
+  const total=8000000+ns;
+  document.getElementById('cht-income').textContent=plain(total);
+  document.getElementById('cht-lbl').textContent=lbl;
+  document.getElementById('cht-pct').textContent=(pct*100)+'%';
+  document.getElementById('cht-ns').textContent=plain(ns);
+  document.getElementById('cht-total').textContent=plain(total);
+  const bar=document.getElementById('cht-bar');
+  bar.style.width=Math.min(100,Math.round(total/130000000*100))+'%';
+  if(xe<200)bar.style.background='#E24B4A';
+  else if(xe<250)bar.style.background='#EF9F27';
+  else bar.style.background='#3B6D11';
+}
+
+upd0();upd1();upd2();
+</script>
+</body>
+</html>
